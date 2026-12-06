@@ -1,5 +1,5 @@
 ---
-description: "Run the weekly hub pass in one session: mine new lessons (transcripts, an optional course source, social sources) and discoveries, consolidate the lessons, triage both changelogs, check pinned third-party skills against their upstream, audit every tracked project area against one shared trace, rank top tips, then put every decision on one sheet and apply what the owner approves."
+description: "Run the weekly hub pass in one session: mine new lessons (transcripts, an optional course source, social sources) and discoveries, consolidate the lessons, triage both changelogs, check pinned third-party skills against their upstream, audit every tracked project area against one shared trace, rank top tips, read Claude Code's /insights usage report, then put every decision on one sheet and apply what the owner approves."
 argument-hint: "[--skip <stage>[,<stage>...]] [--tips <n>]"
 disable-model-invocation: true
 ---
@@ -33,6 +33,8 @@ command.
   and labelled as such), its window reconciled from one shared trace saved as
   `projects/top-tips-trace-<date>.md`, its open backlog walked (every item either on the sheet or
   listed with what it waits on), and its audit-log row and `last_audit` updated.
+- This week's `/insights` report read, and each of its suggestions either on the sheet or matched
+  to the place the setup already covers it.
 - One decision sheet answered, with every outcome ledgered where its source command ledgers it.
   Routine upkeep (§2) is applied and reported; nothing else is applied before the owner has
   replied to the sheet, and nothing declined is offered again.
@@ -130,14 +132,15 @@ source.
 | changelog-claude, changelog-codex | the hub check in each command's §0 to pass; `/changelog-codex` also needs `gh` and `codex` |
 | vendored | a skill under `~/.claude/skills/` or `.claude/skills/` whose `SKILL.md` sets `metadata.upstream` |
 | trace, areas, top-tips | at least one area under `projects/` |
+| insights | the `claude` CLI in a local session (`/insights` does not run in cloud sessions) |
 | publish dry run (§3) | `scripts/publish.sh` |
 
 ## 1. Stages, in order
 
 The order is a requirement: lessons must exist before they are consolidated, be consolidated
 before they are traced, and be traced once before any area or the top-tips ranking reads them.
-The two changelog stages and the vendored check read no lessons, so a failed lessons stage does
-not stop them.
+The two changelog stages, the vendored check and insights read no lessons, so a failed lessons
+stage does not stop them.
 
 The extract and social stages research independent sources, so launch the social scouts while
 the extract miners run, keeping both within the 5-subagent cap. Their writes share `lessons/`,
@@ -296,6 +299,30 @@ candidates are the surviving lessons whose Fit names no single area (a general h
 config), plus ledger LATER entries older than 30 days. Rank them and put the top `--tips`
 (default 3) on the sheet, each with the exact entry text it would become.
 
+### insights
+
+`/insights` is Claude Code's built-in report on how the owner works: what this machine's sessions
+were about, where they went wrong, and what to try, with ready-made `CLAUDE.md` lines, hooks and
+prompts. It reads session history, not lessons, so start it in the background once preflight
+passes: `claude -p "/insights" </dev/null > .planning/weekly-update/insights.log 2>&1` (on
+2026-12-06 it exited 0 in about two minutes and printed a `file://` link to the report). It runs on
+the owner's plan, not a paid API: about one model call per new session, at most 50 sessions a run,
+newest first, then eight calls for the report. Each session's result is cached under
+`~/.claude/usage-data/facets/`, so a weekly run pays only for that week's sessions. Read it here,
+last, so each suggestion is checked against what the earlier stages already put on the sheet.
+
+The report is `~/.claude/usage-data/report.html`. Leave it there: it names private projects and
+quotes sessions. Record its header line (sessions analyzed of the total, and the date range) in the
+state file. Its "At a Glance" and "Where Things Go Wrong" go on the sheet as one usage-report note
+with the report path. Each suggestion (a `CLAUDE.md` addition, a skill, hook or headless use to
+try, a prompt pattern, an "On the Horizon" workflow) becomes a sheet item under §2's rules, unless
+`projects/habits.md`, the global or repo instruction files, an existing command or skill, an area's
+backlog or `projects/top-tips-ledger.md` already holds it, or a sheet item already makes the same
+change (name the report there as a second source). The report spans about 30 days, so most of it
+repeats last week's: ledger each answered suggestion in the top-tips ledger as
+`insights: <suggestion>`, whose rules keep a final answer from coming back. A failed run or a
+missing report is a note with the log's tail.
+
 ## 2. The sheet
 
 Write the full sheet to `.planning/weekly-update/SHEET.md`, set `status: sheet-open`, send it as
@@ -343,7 +370,7 @@ upstream bug against the new model, say) is a decision, not upkeep.
 
 Each answer maps onto the source command's own outcome:
 
-| Answer | changelog | areas (`/optimise`) | top-tips | vendored |
+| Answer | changelog | areas (`/optimise`) | top-tips, insights | vendored |
 |---|---|---|---|---|
 | `y` | APPLIED | Apply now, or Add to habits | ADOPTED | `upstream.md` swapped, pin moved |
 | `n` | DECLINED (final) | Drop, with an Out of scope note | DECLINED (final) | `upstream_declined` set to that head |
@@ -385,7 +412,8 @@ Set `status: done`.
 Lead with the outcome. Then one line per stage with exact counts: transcripts fetched and pulled;
 lessons written, verified and dropped; discoveries added and seen again; consolidation passes with merged, split and pruned counts;
 releases triaged per changelog; vendored skills checked, behind and updated; lessons traced and the count per verdict; keepers and backlog items offered per area; tips
-offered; upkeep changes applied without asking; decisions and recommendation items on the sheet;
+offered; usage-report sessions analyzed of the total, and its suggestions offered, merged and
+already covered; upkeep changes applied without asking; decisions and recommendation items on the sheet;
 sheet answers as y, n, l, taken on recommendation and left pending; items applied and failed. Name every skipped
 stage and what it leaves stale. Owner follow-ups (a `git pull` on the other machine, a sync step an
 area's notes name) go after the counts, one command per single-line
