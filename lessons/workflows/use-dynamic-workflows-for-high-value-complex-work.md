@@ -25,4 +25,4 @@ For genuinely complex/failure-prone tasks (fan-out-and-synthesize, classify-and-
 
 ## Related
 
-[[workflows-js-deterministic-orchestration]], [[goal-verifiable-finish-lines-with-safety-caps]], [[disable-the-workflow-keyword-trigger]]
+[[workflows-js-deterministic-orchestration]], [[goal-verifiable-finish-lines-with-safety-caps]]

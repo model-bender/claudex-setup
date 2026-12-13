@@ -15,7 +15,7 @@ sources:
 
 ## TL;DR
 
-Codex's slash commands are built-in primitives only (model, plan mode, reasoning, review, personality, side). The user extension point is skills, invoked with `$` in the CLI and surfaced alongside the primitives under `/` in the app.
+Codex's slash commands are built-in primitives only (model, plan mode, reasoning, review, side; `/personality` was removed in 0.156.0). The user extension point is skills, invoked with `$` in the CLI and surfaced alongside the primitives under `/` in the app.
 
 ## Why it matters
 
