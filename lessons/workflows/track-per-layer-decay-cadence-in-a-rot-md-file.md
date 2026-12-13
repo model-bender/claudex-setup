@@ -25,4 +25,4 @@ Create a rot.md at the root of your setup. List each layer, identity/substrate, 
 
 ## Related
 
-[[split-aios-context-into-expertise-and-situational]], [[prune-skill-learnings-file-on-a-fixed-cadence]]
+[[split-aios-context-into-expertise-and-situational]]

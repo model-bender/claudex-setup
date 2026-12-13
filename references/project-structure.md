@@ -10,12 +10,17 @@ claudex-setup/
   README.md                 # how to run the hub (and the advanced copy-into-.claude path)
   USER_GUIDE.md             # day-to-day operation
   CHANGELOG.md              # user-facing changes, Keep a Changelog format
+  CONTRIBUTING.md           # ground rules for adding commands, agents, hooks, skills and lessons
+  SECURITY.md               # permission model, hooks, data handling, how to report an issue
   settings.json             # shared Claude Code settings (hooks, permissions)
   settings.local.json       # machine-local settings (not portable)
+  settings.local.json.example  # template to copy to settings.local.json
+  .mcp.json.example         # project MCP servers (context7, github, atlassian) to copy to .mcp.json
   package.json              # JS deps for hooks
   pyproject.toml / uv.lock  # Python deps for scripts/ (youtube-transcript-api)
 
   .claude-plugin/           # plugin manifest (plugin.json), the auto-updating commands/agents/skills path
+  .github/                  # the validate workflow (CI) and the README banner images
   .claude/commands/         # slash commands (/extract-lessons, /optimise, /weekly-update, ...)
   agents/                   # custom subagent definitions (backend-dev, frontend-dev, qa,
                             #   code-reviewer, code-simplifier, pr-test-analyzer)
@@ -30,6 +35,7 @@ claudex-setup/
   codex/skills/             # Codex skills generated from the user-scope commands
                             #   (changelog-*, claude-loop, codex-loop, quiz-me, ...)
 
+  docs/                     # demo.gif shown in the README
   scripts/                  # the transcript pipeline, library helpers and checks
                             #   update_urls.py, fetch_transcripts.py, run_pipeline.py,
                             #   install_scheduled_task.ps1, run-hidden.js (scheduled fetch)

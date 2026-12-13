@@ -1,6 +1,6 @@
 ---
 description: Audit a tracked project's Claude Code, Claude Design, or Codex setup, fold in new lessons, then apply open improvements one at a time with approval. Takes a project name from projects/.
-argument-hint: <project-slug> [--design|--codex]
+argument-hint: <project-slug> [--design|--codex] [--deep]
 ---
 
 # /optimise: audit a project's Claude setup and apply improvements
@@ -37,7 +37,9 @@ and run the final self-check before reporting done.
    has sub-areas and which flags reach the others (`--design`, `--codex`), the default must be
    a visible choice, not a silent one, then proceed with `claude-code/`. `--design` or
    `--codex` on a flat (single-tool) project is an error: only a multi-tool project has those
-   sub-areas.
+   sub-areas. Also detect `--deep`, which makes §4 a deep pass (§4a). It combines with
+   `--code` or `--codex`; with `--design` it is an error, since a design run does not
+   reconcile lessons.
 3. Establish the repo root. This command lives in the claudex-setup repo; the registry is at
    `<repo-root>/projects/`. Use `<repo-root>` as the base for every `projects/...` path below.
 
@@ -183,8 +185,8 @@ same diff-against-previous-snapshot way; everything else in this subsection appl
    `actual_path:` in `current.md`. If the two disagree, trust `current.md`'s `actual_path:`
    (the `improvements.md` `path:` is known to go stale) and note the discrepancy. Verify the
    resolved path exists before proceeding, if not, stop and report.
-2. Spawn an **Explore subagent** to inventory the project's `.claude/` directory and root
-   config, so the noisy file-reading stays out of your main context. Give it a specific
+2. Spawn a read-only **`general-purpose` subagent** (told not to edit any file) to inventory
+   the project's `.claude/` directory and root config, so the noisy file-reading stays out of your main context. Give it a specific
    purpose: "produce a factual inventory of this project's Claude Code setup, settings.json,
    settings.local.json, agents (models/tools/isolation), commands, hooks (matchers + targets,
    and hook files vs hooks actually wired in settings), skills, references, scripts, plugins,
@@ -204,17 +206,19 @@ same diff-against-previous-snapshot way; everything else in this subsection appl
 3. Diff the inventory against the existing `current.md`. Update `current.md`:
    - Rewrite the inventory sections to match observed reality.
    - Bump the `snapshot:` frontmatter date to today, with a short note of what changed (or
-     "NO drift vs <prev date>" if nothing did). Preserve the running history of prior snapshot
-     notes, append, do not erase them.
+     "NO drift vs <prev date>" if nothing did). Keep only today's note in `snapshot:`; move the
+     note it replaces, unedited, to the top of an `## Audit history` section at the end of the
+     file (create it if missing), so the history survives and the frontmatter stays one note
+     long.
    - Update the "Drift vs improvements.md" table if any recommendation is now stale (e.g. a
      rec that has since shipped).
 4. If a non-codebase area (a `path: null` environment/workflow entry like `another-project` or
-   `personal-notes`) has no `.claude/` to inventory, skip the Explore step and refresh
+   `personal-notes`) has no `.claude/` to inventory, skip the inventory step and refresh
    `current.md` (if it exists) conversationally, the same way as design mode below.
 
 ### 3b. MODE = design: refresh conversationally
 
-Claude Design has no `.claude/` config tree to inventory, so **do not run an Explore
+Claude Design has no `.claude/` config tree to inventory, so **do not run an
 inventory**. Instead refresh `current.md` by asking/observing:
 
 1. Ask the owner (or read from pasted screenshots/session notes) the current design usage:
@@ -283,7 +287,7 @@ applied.
    `lessons/INDEX.md` is grouped by tool (`## Claude Design` / `## Codex` / `## Cross-tool` /
    `## Claude Code`), so read it first, the tool section IS the candidate list, even though
    the links point into topical folders. Then open candidate lesson files. For a large batch,
-   spawn parallel Explore miners and dedup their results against the existing backlog +
+   spawn parallel read-only `general-purpose` miners and dedup their results against the existing backlog +
    applied ledger; keep the judgement (fit-to-this-project) in your main context. Run the
    miners on the cheap or fast tier and keep the judgement in the main session at its own
    tier, and say in the report which tier the miners ran on. Named by role rather than by
@@ -345,6 +349,68 @@ Report a one-line tally of the buckets (e.g. "14 new lessons: 3 keepers, 5 alrea
    backlog items do **not** need copying in, they are already durable; `optimise.md` only
    protects this run's new keepers. As each item is resolved in §5/§6, strike it from
    `optimise.md`; when the walkthrough finishes with nothing left, delete the file.
+
+### 4a. Deep pass (only with `--deep`)
+
+A normal pass judges each lesson once, in the week it lands, against that week's setup. A deep
+pass re-reads the whole library against today's setup. The first one, on 2026-12-06 over most
+tracked areas and the global setup, followed weeks in which the weekly filter had kept 14 changes from about
+555 new lessons: its miners read 6,333 index bullets, 78 candidates reached the refuters, and
+about 50 changes were applied. It costs several agents on the weekly budget, so it runs only when
+the owner asks for it by name: `/weekly-update`, a scheduled run and an agent's own judgement
+never add it. Before launching, state the agent count and tiers and wait for the owner's yes. At
+most 5 subagents run at once.
+
+What a finished deep pass looks like, where it differs from a normal pass (steps 3 to 6 above
+and §5 to §7 apply to its keepers):
+
+- **Scope is the whole active library for the area's tool**: the tool's section of
+  `lessons/INDEX.md` plus `## Cross-tool`, in slices of about 450 bullets, one miner per slice.
+  Each miner reads every bullet of its slice, not a sample, and reports `SCANNED: <bullets>
+  bullets, <opened> lessons opened`; the slice counts sum to the scope.
+- **Miners judge lessons against the area's real files, not against earlier verdicts.** A
+  verdict recorded in a top-tips trace, a ledger or an earlier audit is what the pass re-tests,
+  so it never stands in for opening a lesson; the tracking files only show whether the owner
+  declined a change. On the first deep pass one miner took the disposition of 391 of its 445
+  bullets from earlier records and opened 12 lessons. Miners are read-only `general-purpose`
+  subagents (Explore reads excerpts, not whole files) on the judgement tier, not §4 step 2's
+  fast tier, make no model
+  calls, and get the hard rules restated: no secret files, no commits, no em dashes, grep the
+  real file before calling something missing. Each candidate names the lesson, one exact change
+  (file, place, text), why it matters here from evidence in this setup, the command that shows
+  the change is missing, what was grepped to check it was not declined, the risk, and how the
+  owner checks it worked. A miner may add up to 8 NOTES for what does not make a candidate (a
+  stale tracking line, a gap seen in passing).
+- **Earlier dismissals are re-tested once.** Every active lesson for the area's tool that a
+  `projects/top-tips-trace-*.md` table marked NICHE or CONVENIENCE since the area's previous
+  deep pass (on an area's first deep pass, every trace) gets one fresh verdict against today's setup:
+  STILL-DISMISSED with current evidence, NOW-APPLIES with a full candidate, ADOPTED-SINCE with
+  file and line, or GONE when the mechanism no longer exists. The verdicts sum to the number
+  re-tested. This runs on the fast tier: on the first deep pass 324 re-tests gave 3 NOW-APPLIES,
+  28 ADOPTED-SINCE and 4 GONE, a small yield that does not justify the judgement tier.
+- **A fresh subagent refutes, two-sided; no miner grades its own candidates.** Its inputs are
+  every miner candidate, every NOW-APPLIES, and every NOTE that names a concrete gap in the
+  area's setup, promoted to a candidate (a note gave the first deep pass a tested gap in the
+  secret-commit guard). It merges duplicates, re-runs the facts itself, writes the strongest
+  case for and against each, and gives KEEP, KEEP-WITH-CHANGE (with the corrected change) or
+  KILL. Nothing is killed for being small, only for being wrong, already in place, declined
+  without a new reason, risky for little gain, or too vague to apply. Its verdicts plus merged
+  items sum to its inputs. A note that only corrects a tracking file is fixed in place, as §3c
+  does, and counted in the report.
+- **Kills are visible**: the §4 tally lists every KILL with its one-line reason, so the owner
+  can overrule it.
+- **The main session's recommendation is the filter, not the refuter.** On the first deep pass
+  the two-sided refuters kept 71 of the 72 candidates left after merging duplicates (78 in),
+  and the owner then declined 7 and parked 5.
+  So every keeper reaches §6 with the main session's own recommendation, Skip or Drop where the
+  case against wins. With many keepers, §6 can take them as one numbered sheet: each routine
+  keeper with its exact change and recommendation, answered by number, and only the real
+  trade-offs walked one at a time through §6b's dialog.
+- **The `last_audit` note** reads `deep pass: <bullets> bullets, <re-tested> dismissals
+  re-tested, <kept> kept, <killed> killed, <applied> applied`. The next deep pass dates its
+  re-test window from the latest `last_audit` note that starts `deep pass:`, in the frontmatter
+  or `## Audit history` (the 2026-12-06 notes use a shorter form; the prefix and date are what
+  count).
 
 ---
 
@@ -524,7 +590,9 @@ signal for §2, not an error.
 ### 6d. Stop conditions
 
 - If the owner does not answer a dialog, stop and wait, do not auto-apply.
-- Do not batch-apply multiple improvements behind a single approval; one dialog per item.
+- Do not batch-apply multiple improvements behind a single approval; one dialog per item. A
+  deep pass's numbered sheet (§4a) is not a single approval: every item on it gets its own
+  answer.
 - Do not touch application source code, run tests, or push/commit in the audited repo unless
   the owner explicitly asks. This command tunes the Claude setup, not the app.
 
@@ -555,7 +623,8 @@ columns are:
   plus the drift verdict from the snapshot refresh.
 
 Also update the audited `improvements.md` frontmatter `last_audit:` to match (with a short
-inline note of the batch), so the two never drift.
+inline note of the batch, or the §4a note after a deep pass, replacing the previous note; the
+replaced note moves unedited to the same `## Audit history` section), so the two never drift.
 
 Then **commit the tracking updates in claudex-setup**: stage the `AREA_DIR` files,
 `projects/audit-log.md`, and `projects/habits.md` if this run touched it (added a general habit
@@ -637,6 +706,10 @@ Confirm every item; if any fails, fix it before reporting:
    discarded for being general**, since that bucket has a home now (§4/§5); only *vague* ones
    were rejected. **The window started the day after the previous `last_audit`**, and the
    tally gives its per-date counts; a pass that took only its own day's batch has left a gap.
+4a. **With `--deep` (§4a)**: the owner asked for it by name and approved the stated agent
+   count; the slice counts sum to the in-scope bullets; the re-test verdicts sum to the
+   dismissals re-tested; the refuter's verdicts plus merged items sum to its inputs; every KILL
+   has its reason in the tally; the `last_audit` note carries the deep pass counts.
 5. **Habits routed, not applied**, owner-action findings landed in the right habits file with
    `updated:` bumped: project-hooked ones in `AREA_DIR/habits.md`, any-repo ones in
    `projects/habits.md`, deduped against what that file already holds. None were pushed through

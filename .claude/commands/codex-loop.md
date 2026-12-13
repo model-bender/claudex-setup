@@ -1,6 +1,7 @@
 ---
 description: Have Codex's bigger model review the whole repo, area by area (or one branch's diff with --base), have its smaller model write a fix and regression test for every real finding, and loop until each area comes back clean twice in a row. Runs autonomously.
 argument-hint: "[--base REF] [--scope PATH...] [--reviewer MODEL] [--builder MODEL] [--effort LEVEL] [--builder-effort LEVEL] [--max-rounds N] [--area-rounds N] [--usage-cap FRACTION]"
+disable-model-invocation: true
 ---
 
 # /codex-loop: review, fix, repeat until clean
@@ -253,6 +254,13 @@ test what it claims. Not style, naming, "consider adding", or speculation.
 Before reporting one, trace the real call chain and write the concrete failure:
 these inputs or this state produce this wrong outcome. If you cannot make it
 concrete, drop it. Zero findings is a legitimate answer; do not pad.
+
+Before the findings block, state your coverage:
+
+=== COVERAGE ===
+Read in full: <paths, or every file in scope>
+Not read, or read only in part: <path: why>, or none
+Deferred: <anything you noticed but did not trace to a verdict>, or none
 
 End your response with this block, and nothing after it:
 
@@ -677,7 +685,10 @@ Update the state file per the bookkeeping below, then go back to §1.
   `consecutive_clean += 1`. Anything else is **not clean**, including a new
   finding you reject, send to Needs owner or flag for any other reason:
   `consecutive_clean = 0`. A failed review (§1) is neither; it has no round.
-  Either way `target_rounds += 1`.
+  Either way `target_rounds += 1`. A round is clean only if its COVERAGE
+  block lists no in-scope file under Not read; otherwise it is not clean, and
+  the next round's scope paragraph names those files first. A native-format
+  Codex answer has no block and is judged as now.
 - **When `consecutive_clean` reaches 2, the target is done.** In repo mode,
   tick the area, reset `consecutive_clean` and `target_rounds` to 0, and set
   `target:` to the next unticked area; when none is left, to `closing` if HEAD

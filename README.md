@@ -115,7 +115,7 @@ fetcher knows it's already done. Then run `/extract-lessons`.
 | `/extract-social-lessons` | mine tips from practitioner posts (X, blogs, Reddit) via a research subagent team |
 | `/discover` | catalogue the tools, repos and projects people use alongside Claude Code and Codex, from your transcripts, each checked against GitHub or its site |
 | `/consolidate-lessons` | merge duplicate lessons and prune the archive |
-| `/optimise <project>` | audit a project's setup against your lessons and apply fixes one at a time (`--design` audits Claude Design, `--codex` audits OpenAI Codex) |
+| `/optimise <project>` | audit a project's setup against your lessons and apply fixes one at a time (`--design` audits Claude Design, `--codex` audits OpenAI Codex, `--deep` re-reads the whole lesson library instead of only what is new) |
 | `/top-tips [n]` | rank the high-value lessons you never adopted and offer the top few |
 | `/changelog-claude` | triage every Claude Code release since the last run against your global setup and apply what you approve |
 | `/changelog-codex` | the same for Codex CLI releases and the OpenAI Codex changelog |
@@ -127,12 +127,14 @@ fetcher knows it's already done. Then run `/extract-lessons`.
 | `/pr`, `/ticket` | GitHub PR + Jira ticket flow [†](#pr-ticket-note) |
 | `/fact-check` | verify claims in content against real sources |
 | `/quiz-me` | review an agent-written change by being examined on it: it quizzes you on the diff, diagrams what moved, and turns the questions you cannot answer into the review findings |
-| `/revise-claude-md` | update `CLAUDE.md` with learnings from this session |
-| `/ralph-loop <prompt>` | start a Ralph Loop, an iterative self-referential development loop |
-| `/cancel-ralph` | cancel an active Ralph Loop |
-| `/ralph-help` | explain the Ralph Loop and its commands |
+| `/revise-claude-md` | update `CLAUDE.md` or `AGENTS.md` with learnings from this session |
+| `/ralph-loop <prompt>` | start a Ralph Loop, an iterative self-referential development loop [‡](#ralph-note) |
+| `/cancel-ralph` | cancel an active Ralph Loop [‡](#ralph-note) |
+| `/ralph-help` | explain the Ralph Loop and its commands [‡](#ralph-note) |
 
 <a id="pr-ticket-note"></a>† `/pr` needs the `gh` CLI, and `/ticket` needs the Jira MCP server (see [`.mcp.json.example`](.mcp.json.example)). Neither is **bundled in the plugin**, but both are available when you run the repo as a hub with those tools set up.
+
+<a id="ralph-note"></a>‡ The three Ralph commands need the Stop hook in the full repo's `settings.json`, so they are **not bundled in the plugin**; they work when you run the repo as a hub.
 
 Plus subagents (`code-reviewer`, `qa`, `backend-dev`, `frontend-dev`, `code-simplifier`,
 `pr-test-analyzer`, read-only roles tool-restricted), lifecycle hooks (an advisory security

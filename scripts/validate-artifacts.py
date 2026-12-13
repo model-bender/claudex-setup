@@ -7,9 +7,11 @@ artifacts a user copies into their `.claude/` (agents, skills, commands) carry
 the frontmatter Claude Code needs, and that the plugin/marketplace manifests
 parse as JSON with their required keys. The CI `validate` workflow does the
 JSON/shell/python syntax gating; this complements it by checking *semantics*.
-It also checks that every lesson reference (wikilinks and INDEX rows) names a
-file that exists, and that the frontmatter
-of the /optimise tracking files under projects/ would parse as YAML.
+It also checks that every lesson file is whole (frontmatter whose id is its
+file name, a known status, a title line), that every lesson reference
+(wikilinks and INDEX rows) names a file that exists, that the frontmatter
+of the /optimise tracking files under projects/ would parse as YAML, and that
+references/project-structure.md names every tracked top-level entry.
 
 Stdlib only — no PyYAML. The frontmatter parser is deliberately minimal: it
 reads the leading `---`-fenced block and pulls out top-level `key: value`
@@ -25,6 +27,7 @@ file path and exits 1 if any check fails.
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -144,6 +147,112 @@ def check_lesson_links():
             checked += 1
             if not (lessons / target).is_file():
                 problems.append(f"{rel(index)}: links to missing {target}")
+    return problems, checked
+
+
+LESSON_STATUSES = {"active", "superseded"}
+
+
+def check_lesson_files():
+    """Every lesson file must still be a whole lesson.
+
+    A tool that rewrites lessons can empty one without any error: on
+    2026-12-13 a consolidation script opened three files for writing before it
+    read them, so each was left holding only its Related line. The link check
+    still passed, because it only asks whether a named file exists. So each
+    file must keep frontmatter whose `id:` is its own file name and whose
+    `status:` is a known one, and a `# ` title line after it. Skipped when
+    lessons/ is absent, as in a consumer install.
+
+    Returns (problems, lessons_checked).
+    """
+    lessons = REPO_ROOT / "lessons"
+    if not lessons.is_dir():
+        return [], 0
+    problems, checked = [], 0
+    for path in sorted(lessons.glob("*/*.md")):
+        checked += 1
+        text = read_text(path)
+        fields, err = parse_frontmatter(text)
+        if err or fields is None:
+            problems.append(f"{rel(path)}: {err or 'missing frontmatter'}; is the lesson truncated?")
+            continue
+        lesson_id = fields.get("id", "").strip("\"'")
+        if lesson_id != path.stem:
+            problems.append(f"{rel(path)}: frontmatter 'id:' is {lesson_id!r}, not the file name")
+        status = fields.get("status", "").strip("\"'")
+        if status not in LESSON_STATUSES:
+            problems.append(
+                f"{rel(path)}: frontmatter 'status:' is {status!r}, "
+                f"expected one of {sorted(LESSON_STATUSES)}"
+            )
+        lines = text.replace("\r\n", "\n").split("\n")
+        close = next(i for i in range(1, len(lines)) if lines[i].strip() == "---")
+        if not any(re.match(r"# \S", line) for line in lines[close + 1:]):
+            problems.append(f"{rel(path)}: no '# ' title line after the frontmatter")
+    return problems, checked
+
+
+# Top-level files whose purpose needs no line in the structure doc.
+STRUCTURE_DOC_EXEMPT = {".gitattributes", ".gitignore", "LICENSE"}
+
+
+def tracked_top_level_entries(root):
+    """First path segment of every file git tracks under root, or None.
+
+    None means root is not the top of a git checkout (a copied-in install, or
+    no git at all), where the structure check does not apply.
+    """
+    try:
+        top = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        if Path(top).resolve() != Path(root).resolve():
+            return None
+        out = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "-z"],
+            capture_output=True, check=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    names = out.decode("utf-8", "surrogateescape").split("\0")
+    return sorted({n.split("/", 1)[0] for n in names if n})
+
+
+def check_structure_doc(root=None):
+    """references/project-structure.md must name every tracked top-level entry.
+
+    AGENTS.md sends agents to that file for the full directory tree, and it sat
+    months out of date because nothing compared it with the repo. publish.sh
+    already fails on an unlisted top-level entry, so adding one already means
+    editing a list; this puts the doc line in the same moment. Skipped outside
+    a git checkout and when the doc is absent.
+
+    Returns (problems, entries_checked).
+    """
+    root = Path(root) if root else REPO_ROOT
+    doc = root / "references" / "project-structure.md"
+    entries = tracked_top_level_entries(root)
+    if entries is None or not doc.is_file():
+        return [], 0
+    # Match whole tree entries, not any mention: a tree line names its entries
+    # before the "#" comment ("scripts/", "pyproject.toml / uv.lock"), so a word
+    # that only appears in some other entry's comment does not count.
+    named = set()
+    for line in read_text(doc).splitlines():
+        for token in line.split("#", 1)[0].replace("/", " ").split():
+            named.add(token)
+    problems, checked = [], 0
+    for name in entries:
+        if name in STRUCTURE_DOC_EXEMPT:
+            continue
+        checked += 1
+        if name not in named:
+            problems.append(
+                f"references/project-structure.md: does not name the tracked "
+                f"top-level entry '{name}'; add a line for it to the tree"
+            )
     return problems, checked
 
 
@@ -293,6 +402,14 @@ def main():
     link_problems, link_refs = check_lesson_links()
     problems.extend(link_problems)
 
+    # --- lessons/: every lesson file is whole (frontmatter, id, title). ----
+    lesson_problems, lesson_files = check_lesson_files()
+    problems.extend(lesson_problems)
+
+    # --- references/project-structure.md: names every top-level entry. -----
+    structure_problems, structure_entries = check_structure_doc()
+    problems.extend(structure_problems)
+
     # --- projects/: /optimise tracking-file frontmatter must parse. ---------
     project_problems, project_blocks = check_projects_frontmatter()
     problems.extend(project_problems)
@@ -315,7 +432,9 @@ def main():
         f"PASS — {total} artifact(s) well-formed: "
         f"{counts['agents']} agents, {counts['skills']} skills, "
         f"{counts['commands']} commands, {counts['manifests']} manifests; "
+        f"{lesson_files} lesson file(s) whole; "
         f"{link_refs} lesson reference(s) resolve; "
+        f"{structure_entries} top-level entries named in the structure doc; "
         f"{project_blocks} project frontmatter block(s) parse."
     )
     return 0

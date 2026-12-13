@@ -88,10 +88,14 @@ deliberate, since `CLAUDE.md` loads every turn. See [`lessons/README.md`](lesson
 > sub-areas (`claude-code/`, `claude-design/`, `codex/`), each with its own `current.md` /
 > `improvements.md` / `applied-improvements.md`. `/optimise <name>` audits the Claude Code area
 > as usual; `/optimise <name> --design` audits the Claude Design area, a hand-maintained
-> snapshot, since that tool has no `.claude/` to inventory (and no `habits.md`, a CLI-only
-> concept); `/optimise <name> --codex` audits the Codex CLI setup (`AGENTS.md` / `.codex/` /
+> snapshot, since that tool has no `.claude/` to inventory; `/optimise <name> --codex` audits the Codex CLI setup (`AGENTS.md` / `.codex/` /
 > `~/.codex/config.toml`, with its own `habits.md`). Projects that use only Claude Code stay
 > flat; there's nothing to change.
+>
+> **Deep pass.** `/optimise <name> --deep` (with or without `--codex`) re-reads the whole lesson
+> library for that area instead of only the lessons added since its last audit, re-tests the
+> lessons earlier passes dismissed as niche or a convenience, and has a fresh subagent argue
+> each candidate both ways. It costs several agents, so it runs only when you ask for it.
 >
 > Across all projects, `/optimise` also maintains one rollup file:
 > - **`projects/audit-log.md`**, a single table of every registered project with its status

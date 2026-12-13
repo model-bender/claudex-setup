@@ -92,7 +92,12 @@ Batch these reads; none depends on another.
   the repo never reach that machine: a GSD install or update renames a temp file over
   `settings.json`, and on 2026-10-10 a run's settings edits silently missed Windows that way.
   Report it before proposing anything, with the diff between the plain file and the repo copy,
-  and the re-link as an owner follow-up.
+  and the re-link as an owner follow-up. A live link can still hide a change: a tool that writes
+  through it leaves the clone dirty (on 2026-12-12 the Codex desktop app rewrote codex-config's
+  Windows `config.toml` that way). So also run `git status --short` in both config-repo clones
+  (the Windows one through `cmd.exe /c "cd /d <path> && git status --short"`) and report any
+  modified file with its diff against `HEAD`, as a note for the owner; never commit or revert it
+  unasked.
 - Hub files an entry can affect: `projects/habits.md` (an owner habit a fix may retire) and the
   frontmatter of the shipped artifacts (`.claude/commands/*.md`, `skills/*/SKILL.md`,
   `agents/*.md`), since an entry about frontmatter fields or hook events applies to them.
@@ -187,7 +192,7 @@ windows_claude_home: <path or empty>
 
 - [ ] Every proposal quotes the raw changelog line and names its version.
 - [ ] Nothing proposed duplicates something the inventory showed already present.
-- [ ] With a config repo, the live `CLAUDE.md`, `settings.json` and `keybindings.json` on each machine still link into it, or the plain copy was reported.
+- [ ] With a config repo, the live `CLAUDE.md`, `settings.json` and `keybindings.json` on each machine still link into it, or the plain copy was reported, and both clones' `git status --short` was read, with any modified file reported.
 - [ ] Every `REVISIT` tag in `CLAUDE.md` was re-checked and its date moved, kept or retired.
 - [ ] Every outcome is ledgered, APPLIED entries name their file, `## Pending` is empty.
 - [ ] Every JSON file touched parses; every artifact touched passed `claude plugin validate`.

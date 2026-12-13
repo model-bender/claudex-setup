@@ -81,6 +81,13 @@ any paid model eval (no stage calls one).
   starts fresh.
 - The working tree may hold only scheduled-job output under `transcripts/`. If anything else is
   uncommitted, stop and list it, so this run's commits contain only this run's work.
+- When the checkout has a remote, fetch it and compare the branch with its upstream
+  (`git rev-list --left-right --count @{u}...HEAD`). Behind only: fast-forward
+  (`git merge --ff-only @{u}`) before anything reads a tracking file. Ahead or diverged: stop and
+  say so. A run on a stale checkout misses tracking changes made elsewhere: on 2026-12-13, three
+  commits pushed from another checkout on 2026-12-07 never reached the run, so a parked backlog
+  item that the run's own consolidation was the trigger for went unwalked, and the push at the end
+  was rejected.
 - If the hub has a course source (`transcripts/<course>/` exists, or
   `claude mcp list` names `<course-mcp>`), prove the server is connected before anything
   runs: call `mcp__<course-mcp>__list_classes` (load it through tool search first if it
@@ -258,6 +265,10 @@ has seen; on 2026-10-25 that was 13 Reddit lessons from 2026-10-19.
   `| # | Slug | Verdict | Fit (areas -> destination) | Evidence |`. The verdict is one of
   ADOPTED, QUEUED, ALREADY DECLINED, NOT-ELIGIBLE, NICHE, LOUD, CONVENIENCE, STALE or SURVIVOR,
   and every verdict except SURVIVOR carries file:line evidence.
+  The three dismissals mean: NICHE, the situation the lesson addresses does not arise in any
+  area (the evidence shows it does not, such as zero uses); LOUD, the failure it guards against
+  already shows itself at once and cheaply where it would occur (say where); CONVENIENCE, a
+  nicety with nothing at risk without it.
 - One more fresh subagent tries to refute every SURVIVOR against the tracking files and any
   `decisions.md`. A survivor it kills is reclassified with the evidence that killed it.
 - Save the tracer tables and the refutation unedited to `projects/top-tips-trace-<date>.md`, with
@@ -274,7 +285,7 @@ An area is each `projects/<slug>/` folder, and inside a multi-tool one each tool
 `.claude/commands/optimise.md`: §0 to §4 here, its §6 walk on the sheet, and §6c and §7 in §3
 below. The changes:
 
-- §3a inventories run as Explore subagents, in waves of up to 3 areas.
+- §3a inventories run as read-only `general-purpose` subagents, in waves of up to 3 areas.
 - §3b and the non-codebase case in §3a: do not ask. Carry the snapshot forward and say so in the
   audit-log note. For a design area whose window holds `claude-design` lessons, also put a
   snapshot refresh question on the sheet.
@@ -414,7 +425,11 @@ lessons written, verified and dropped; discoveries added and seen again; consoli
 releases triaged per changelog; vendored skills checked, behind and updated; lessons traced and the count per verdict; keepers and backlog items offered per area; tips
 offered; usage-report sessions analyzed of the total, and its suggestions offered, merged and
 already covered; upkeep changes applied without asking; decisions and recommendation items on the sheet;
-sheet answers as y, n, l, taken on recommendation and left pending; items applied and failed. Name every skipped
+sheet answers as y, n, l, taken on recommendation and left pending; items applied and failed.
+Then one trend line from the verdict counts at the top of the last four
+`projects/top-tips-trace-*.md` files and their sheets: lessons traced, survivors after refutation,
+and items applied, per run. A pipeline that has stopped producing changes should show in the
+report, not surprise the owner. Name every skipped
 stage and what it leaves stale. Owner follow-ups (a `git pull` on the other machine, a sync step an
 area's notes name) go after the counts, one command per single-line
 code block.
@@ -425,10 +440,15 @@ Write the reason into the state file, then stop and report, when:
 
 - the course server fails the §0 check and the owner has not said to go on without it;
 - the working tree holds changes this run did not make;
+- at preflight, the branch is ahead of its upstream or has diverged from it;
 - `validate-artifacts.py` fails for a cause outside the stage that just ran;
 - the leak gate fails on something this run did not write;
 - a stage's command file is missing, or its own stop condition fires for a reason other than a
-  prerequisite the §0 table lists.
+  prerequisite the §0 table lists;
+- the context monitor has warned this session (its WARNING or CRITICAL message): finish the
+  current stage first, write a RESUME line at the top of the state file naming the next stage, and
+  tell the owner to `/clear` and run `/weekly-update` again. Nothing is asked, and the sheet still
+  comes once.
 
 Running `/weekly-update` again resumes from the state file.
 

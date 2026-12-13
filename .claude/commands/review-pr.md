@@ -175,4 +175,4 @@ The command is also addressable as `/claudex-setup:review-pr` (the plugin is nam
 - Each agent focuses on its specialty for deep analysis
 - Results are actionable with specific file:line references
 - Agents use appropriate models for their complexity
-- All agents available in `/agents` list
+- The three agents it calls (`code-reviewer`, `pr-test-analyzer`, `code-simplifier`) live in this repo's `agents/` folder and ship with the plugin

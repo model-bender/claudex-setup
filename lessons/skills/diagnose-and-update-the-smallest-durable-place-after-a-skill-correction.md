@@ -27,4 +27,4 @@ After a bad or partial result, prompt: 'Review what went wrong during this run. 
 
 ## Related
 
-[[prune-skill-learnings-file-on-a-fixed-cadence]], [[skill-log-file-for-continuity-between-runs]], [[update-brand-voice-file-on-every-manual-correction]], [[point-the-routine-at-a-skill-not-a-pasted-prompt]]
+[[skill-log-file-for-continuity-between-runs]], [[update-brand-voice-file-on-every-manual-correction]], [[point-the-routine-at-a-skill-not-a-pasted-prompt]]

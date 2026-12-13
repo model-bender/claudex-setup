@@ -1,6 +1,7 @@
 ---
 description: "Start a Ralph Loop, iterative self-referential development loop"
 argument-hint: "PROMPT [--max-iterations N] [--completion-promise TEXT]"
+disable-model-invocation: true
 allowed-tools: ["Bash(.claude/scripts/setup-ralph-loop.sh:*)"]
 ---
 

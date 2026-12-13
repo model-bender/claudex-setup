@@ -1,5 +1,5 @@
 ---
-description: Update CLAUDE.md with learnings from this session
+description: Update CLAUDE.md or AGENTS.md with learnings from this session
 allowed-tools: Read, Edit, Glob
 ---
 
@@ -16,13 +16,14 @@ What context was missing that would have helped Claude work more effectively?
 
 ## Step 2: Find CLAUDE.md Files
 
-```bash
-find . -name "CLAUDE.md" -o -name ".claude.local.md" 2>/dev/null | head -20
-```
+Glob `**/{CLAUDE,CLAUDE.local,AGENTS}.md`
 
 Decide where each addition belongs:
-- `CLAUDE.md` - Team-shared (checked into git)
-- `.claude.local.md` - Personal/local only (gitignored)
+- `AGENTS.md`, where `CLAUDE.md` imports it (`@AGENTS.md`) or there is no `CLAUDE.md`: any rule Claude Code and Codex should both follow.
+- `CLAUDE.md`: Claude Code only rules.
+- `CLAUDE.local.md`: personal or machine-local notes (gitignored).
+
+Use the most specific file that covers the rule, a folder's own file before the root one.
 
 ## Step 3: Draft Additions
 
@@ -42,7 +43,7 @@ Additions compete with existing instructions. Before adding, check whether an ex
 For each addition:
 
 ```
-### Update: ./CLAUDE.md
+### Update: ./<file>
 
 **Why:** [one-line reason]
 

@@ -31,4 +31,4 @@ Flatten to `skills/<skill-name>/SKILL.md` and encode grouping in the skill *name
 
 ## Related
 
-[[repackage-plugins-to-the-agent-plugins-spec]], [[claude-plugin-validate-checks-a-bare-skills-directory]], [[keep-codex-skill-descriptions-short]]
+[[repackage-plugins-to-the-agent-plugins-spec]], [[claude-plugin-validate-checks-a-bare-skills-directory]]

@@ -240,6 +240,10 @@ def render(name, kind, notes, source_text):
     if not description:
         raise ValueError(f"no description in the source of {name}")
     if fields.get("disable-model-invocation", "").lower() == "true":
+        # Some source descriptions end without a full stop; add one so the two
+        # sentences do not run together.
+        if not description.endswith((".", "!", "?")):
+            description += "."
         description += " Run only when the user asks for it by name."
     hint = fields.get("argument-hint", "").strip()
     _, posix, windows, _ = source_paths(name, kind)

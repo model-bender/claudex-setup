@@ -1,6 +1,7 @@
 ---
 description: Use a fresh headless Claude session (Fable by default) as an independent reviewer of the whole repo, area by area (or of one branch's diff with --base), fix every real finding with regression tests, and loop until each area comes back clean twice in a row. The /codex-loop pattern on Anthropic usage. Runs autonomously.
 argument-hint: "[--base REF] [--scope PATH...] [--reviewer MODEL] [--effort LEVEL] [--builder MODEL] [--builder-effort LEVEL] [--max-rounds N] [--area-rounds N] [--usage-cap FRACTION]"
+disable-model-invocation: true
 ---
 
 # /claude-loop: review, fix, repeat until clean
@@ -256,6 +257,13 @@ Before reporting one, trace the real call chain and write the concrete failure:
 these inputs or this state produce this wrong outcome. If you cannot make it
 concrete, drop it. Zero findings is a legitimate answer; do not pad.
 
+Before the findings block, state your coverage:
+
+=== COVERAGE ===
+Read in full: <paths, or every file in scope>
+Not read, or read only in part: <path: why>, or none
+Deferred: <anything you noticed but did not trace to a verdict>, or none
+
 End your response with this block, and nothing after it:
 
 === FINDINGS: <count> ===
@@ -277,7 +285,7 @@ the reviewer's writes. In repo mode, drop `<base>` from both snapshot lines.
 cd "$(git rev-parse --show-toplevel)" && S=.planning/claude-loop
 test -z "$(git status --porcelain)" || { echo "tree not clean, not reviewing"; exit 1; }
 { git rev-parse HEAD <base>; git status --porcelain -uall; } > $S/pre-<n>.snap
-claude -p --model <reviewer> --effort <effort> --no-session-persistence --output-format json \
+CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=600000 claude -p --model <reviewer> --effort <effort> --no-session-persistence --output-format json \
   --disallowedTools "Agent Workflow Edit Write NotebookEdit Bash(git -C*) Bash(git -c*) Bash(git commit*) Bash(git push*) Bash(git pull*) Bash(git reset*) Bash(git checkout*) Bash(git switch*) Bash(git stash*) Bash(git restore*) Bash(git rebase*) Bash(git merge*) Bash(git cherry-pick*) Bash(git revert*) Bash(git am*)" \
   < $S/review-<n>.prompt.md > $S/review-<n>.json 2>&1
 { git rev-parse HEAD <base>; git status --porcelain -uall; } > $S/post-<n>.snap
@@ -296,6 +304,16 @@ python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); r=[x for x in (d
   reviewer left free to fan out spawns subagents on their own model: one Fable
   review delegated its test audit to three Opus subagents, which wrote more of
   the review than Fable did, on the fixer's own model.
+- **A usage limit must fail the run, not hold it.** With
+  `CLAUDE_CODE_RETRY_WATCHDOG` on (the owner's global settings), a headless
+  run that reaches a plan usage limit waits for the reset, hours for the
+  session limit and days for a weekly one. The 2-hour timeout then kills it
+  with an empty log, the retry does the same, and the fallback below never
+  sees a usage limit.
+  `CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=600000` makes a run
+  whose limit resets more than 10 minutes away fail at once, with the limit in
+  its result (Claude Code 2.1.301 or later). Without the watchdog the variable
+  does nothing.
 - **Record the usage it reports.** The last line prints the account's usage
   windows from the review's rate-limit events (utilization 0 to 1 per window,
   such as `five_hour` and `seven_day`). Put them on the Rounds line; §6's
@@ -406,7 +424,7 @@ if the finding came from a stranger.
 cd "$(git rev-parse --show-toplevel)" && S=.planning/claude-loop
 test -z "$(git status --porcelain)" || { echo "tree not clean, not building"; exit 1; }
 git rev-parse HEAD > $S/pre-fix-<n>-<k>.head
-<env assignments from the state file> claude -p --model <builder> --effort <builder effort> --no-session-persistence --output-format json \
+<env assignments from the state file> CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=600000 claude -p --model <builder> --effort <builder effort> --no-session-persistence --output-format json \
   --permission-mode acceptEdits --allowedTools "Bash(<test command> *)" \
   --disallowedTools "Agent Workflow Bash(git -C*) Bash(git -c*) Bash(git add*) Bash(git commit*) Bash(git push*) Bash(git pull*) Bash(git reset*) Bash(git checkout*) Bash(git switch*) Bash(git stash*) Bash(git restore*) Bash(git rebase*) Bash(git merge*) Bash(git cherry-pick*) Bash(git revert*) Bash(git am*)" \
   < $S/fix-prompt-<n>-<k>.md > $S/fix-<n>-<k>.json 2>&1
@@ -495,7 +513,9 @@ Update the state file per the bookkeeping below, then go back to §1.
   `consecutive_clean += 1`. Anything else is **not clean**, including a new
   finding you reject, send to Needs owner or flag for any other reason:
   `consecutive_clean = 0`. A failed review (§1) is neither; it has no round.
-  Either way `target_rounds += 1`.
+  Either way `target_rounds += 1`. A round is clean only if its COVERAGE
+  block lists no in-scope file under Not read; otherwise it is not clean, and
+  the next round's scope paragraph names those files first.
 - **When `consecutive_clean` reaches 2, the target is done.** In repo mode,
   tick the area, reset `consecutive_clean` and `target_rounds` to 0, and set
   `target:` to the next unticked area; when none is left, to `closing` if HEAD
@@ -566,7 +586,7 @@ which keeps spotting it, attempt the fix in its own session:
 cd "$(git rev-parse --show-toplevel)" && S=.planning/claude-loop
 test -z "$(git status --porcelain)" || { echo "tree not clean, not escalating"; exit 1; }
 git rev-parse HEAD > $S/pre-fix-<n>.head
-<env assignments from the state file> claude -p --model <reviewer> --effort <effort> --no-session-persistence --output-format json \
+<env assignments from the state file> CLAUDE_CODE_RETRY_WATCHDOG_MAX_USAGE_LIMIT_WAIT_MS=600000 claude -p --model <reviewer> --effort <effort> --no-session-persistence --output-format json \
   --permission-mode acceptEdits --allowedTools "Bash(<test command> *)" \
   --disallowedTools "Agent Workflow Bash(git -C*) Bash(git -c*) Bash(git add*) Bash(git commit*) Bash(git push*) Bash(git pull*) Bash(git reset*) Bash(git checkout*) Bash(git switch*) Bash(git stash*) Bash(git restore*) Bash(git rebase*) Bash(git merge*) Bash(git cherry-pick*) Bash(git revert*) Bash(git am*)" \
   < $S/fix-prompt-<n>.md > $S/fix-<n>.json 2>&1
