@@ -115,7 +115,7 @@ fetcher knows it's already done. Then run `/extract-lessons`.
 | `/extract-social-lessons` | mine tips from practitioner posts (X, blogs, Reddit) via a research subagent team |
 | `/discover` | catalogue the tools, repos and projects people use alongside Claude Code and Codex, from your transcripts, each checked against GitHub or its site |
 | `/consolidate-lessons` | merge duplicate lessons and prune the archive |
-| `/optimise <project>` | audit a project's setup against your lessons and apply fixes one at a time (`--design` audits Claude Design, `--codex` audits OpenAI Codex, `--deep` re-reads the whole lesson library instead of only what is new) |
+| `/optimise <project> [<project>...]` | audit a project's setup against your lessons and apply fixes one at a time, or several projects at once in parallel with one sheet of fixes to answer (`--design` audits Claude Design, `--codex` audits OpenAI Codex, `--deep` re-reads the whole lesson library instead of only what is new) |
 | `/top-tips [n]` | rank the high-value lessons you never adopted and offer the top few |
 | `/changelog-claude` | triage every Claude Code release since the last run against your global setup and apply what you approve |
 | `/changelog-codex` | the same for Codex CLI releases and the OpenAI Codex changelog |
