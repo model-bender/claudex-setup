@@ -220,9 +220,12 @@ windows_codex_home: <path or empty>
   `CHANGELOG.md` entry in the same commit.
 - Report with exact counts: releases read, page entries read, entries triaged, per-bucket totals,
   applied / declined / later / pending-update / failed, watermark before and after, installed
-  against newest. Then the owner follow-ups, each in its own single-line code block: run
-  `codex update` if it was declined, `git -C <codex-config-windows> pull` on the Windows
-  machine when `windows/config.toml` changed, apply any change that was not mirrored.
+  against newest.
+  When `windows/config.toml` changed, pull the Windows clone yourself if this machine can reach it
+  (from WSL, `cd /mnt/c && git.exe -C '<codex-config-windows>' pull --ff-only`, after a clean
+  `git status --short`) and report its new head. Then the owner follow-ups, each in its own
+  single-line code block: run `codex update` if it was declined, that pull if it could not run,
+  apply any change that was not mirrored.
 
 ## Self-check
 

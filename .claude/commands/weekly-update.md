@@ -1,6 +1,6 @@
 ---
 description: "Run the weekly hub pass in one session: mine new lessons (transcripts, an optional course source, social sources) and discoveries, consolidate the lessons, triage both changelogs, check pinned third-party skills against their upstream, audit every tracked project area against one shared trace, rank top tips, read Claude Code's /insights usage report, then put every decision on one sheet and apply what the owner approves."
-argument-hint: "[--skip <stage>[,<stage>...]] [--tips <n>]"
+argument-hint: "[--skip <stage>[,<stage>...]] [--tips <n>] [--deep-read]"
 disable-model-invocation: true
 ---
 
@@ -20,7 +20,8 @@ command.
 ## What a finished run leaves behind
 
 - Every transcript the scheduled job fetched, and every course video missing from disk where the
-  hub has a course source, committed under `transcripts/` and ledgered in
+  hub has a course source (its transcript, or the school's summary where only that is served),
+  committed under `transcripts/` and ledgered in
   `lessons/.processed.json`.
 - New lessons from transcripts and from the social sources, verified, indexed, and consolidated
   until a pass changes nothing.
@@ -96,7 +97,8 @@ any paid model eval (no stage calls one).
   only loads in a new session. Go on without the course only if the owner says so. With no
   course source, record `course: none` and carry on.
 - Record in the state file: the date, `claude --version`, `codex --version`, the course check's
-  result (connected, skipped by the owner, or none), the `--skip` list, and `window_start`, the
+  result (connected, skipped by the owner, or none), the `--skip` list, whether `--deep-read` was
+  passed (`deep_read: yes` or `no`), and `window_start`, the
   oldest `last_audit:` across every area's `improvements.md` (none when there are no areas).
 - When the hub has `transcripts/`, check for transcripts no extraction has run over: compare the
   newest commit adding one (`git log -1 --diff-filter=A --format='%h %ad %s' -- 'transcripts/*/*.txt'`)
@@ -107,6 +109,7 @@ any paid model eval (no stage calls one).
   ledger goes on the sheet as a note. Extract mines it either way.
 - `--skip` takes stage names from the headings in §1. A skipped stage changes no ledger, and the
   report says what it leaves stale.
+- `--deep-read` (opt-in, typed by the owner only): the extract stage runs `/extract-lessons --deep new`, so the strongest-tier blind read replaces the normal miners for the unledgered transcripts (never both). Record `deep_read: yes` in the state file. Without it the stage runs `new` as before.
 
 ```markdown
 ---
@@ -166,7 +169,7 @@ Nothing is committed here; the course pull in the next stage joins the same comm
 
 ### extract
 
-Follow `.claude/commands/extract-lessons.md` with the argument `new`. Where the hub has a course
+Follow `.claude/commands/extract-lessons.md` with the argument `new`, or `new --deep` when the state file says `deep_read: yes`. Where the hub has a course
 source, its §3.3 course reconciliation is the weekly course pull and is not optional. A tool
 result too large to return arrives as `<persisted-output>` with a `Full output saved to:` path;
 read the JSON from that path. After the pull, rebuild the transcript index with the fetch stage's
@@ -416,6 +419,8 @@ Then, in this order, because the publish dry run reads committed HEAD:
    `scripts/publish.sh`, publish the mirror with `bash scripts/publish.sh --push`? Push only on a
    yes.
 
+If auto mode refuses a push, a PR or a publish the owner said yes to, here or in an area's apply, do not retry or reword it. Finish the rest of the run, then end the turn with each refused command named: Claude Code's blocked-action prompt then lets the owner allow it once with `ctrl+x o`. Give each one in the report as well, as its own single-line `!` block run from the right folder (`gh pr create` needs the repo as its cwd, and `--head <branch>` when that checkout is on `main`).
+
 Set `status: done`.
 
 ## 4. Report
@@ -430,9 +435,7 @@ Then one trend line from the verdict counts at the top of the last four
 `projects/top-tips-trace-*.md` files and their sheets: lessons traced, survivors after refutation,
 and items applied, per run. A pipeline that has stopped producing changes should show in the
 report, not surprise the owner. Name every skipped
-stage and what it leaves stale. Owner follow-ups (a `git pull` on the other machine, a sync step an
-area's notes name) go after the counts, one command per single-line
-code block.
+stage and what it leaves stale. Pull the other machine's clone of a changed config repo yourself when this machine can reach it (from WSL, Windows' own `git.exe` with `pull --ff-only`, after a clean `git status --short`), and report its new head. The follow-ups left for the owner (a pull that could not run, a sync step an area's notes name) go after the counts, one command per single-line code block.
 
 ## Abort conditions
 

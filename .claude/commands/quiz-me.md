@@ -59,11 +59,11 @@ answer to one question without grading it.
 ## 5. Grade
 
 For each answer: **right**, **partial**, or **wrong**, followed by the evidence, a quoted diff
-line or file:line reference. Produce every quoted snippet from an executed command (`git diff`,
-`git show`, `sed -n`), never retyped. Then the findings: each wrong or unsure answer becomes one
-entry stating exactly what I should read (file and lines) and whether it is a knowledge gap on my
-side or a real problem in the code. Do not soften a wrong answer, and do not pad the list with
-things I got right.
+line or file:line reference. Copy every quoted snippet from output you actually got: `git diff`,
+`git show`, or a Read of the exact lines (drop Read's line-number prefix). Never retype one. Then
+the findings: each wrong or unsure answer becomes one entry stating exactly what I should read
+(file and lines) and whether it is a knowledge gap on my side or a real problem in the code. Do
+not soften a wrong answer, and do not pad the list with things I got right.
 
 ## 6. Verdict
 

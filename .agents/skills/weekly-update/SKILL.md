@@ -13,7 +13,7 @@ The steps for this command live in a Claude Code file. Before doing anything els
 
 If the file is missing, stop and say so: this skill has nothing to run without it.
 
-The file was written for Claude Code, which hands it the words typed after the command as `$ARGUMENTS`. Here those are whatever the user typed after `$weekly-update`, or nothing. Expected form: [--skip <stage>[,<stage>...]] [--tips <n>]
+The file was written for Claude Code, which hands it the words typed after the command as `$ARGUMENTS`. Here those are whatever the user typed after `$weekly-update`, or nothing. Expected form: [--skip <stage>[,<stage>...]] [--tips <n>] [--deep-read]
 
 ## Claude Code to Codex
 

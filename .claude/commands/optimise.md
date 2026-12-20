@@ -286,8 +286,9 @@ same diff-against-previous-snapshot way; everything else in this subsection appl
    counts and specifics, not opinions.
    Also list the owner's cloud routines yourself (the RemoteTrigger tool's `list` action, or
    `/schedule`) and record in `current.md` every routine whose prompt or sources name this
-   project, with its name, enabled state, schedule and last run (`list_runs`). An enabled
-   routine whose last scheduled fire left no run, or whose last run failed, is drift to report:
+   project, with its name, enabled state, schedule and last run (`list_runs`). Never call
+   RemoteTrigger `get_run_log` in the main session (about 25k tokens): judge a run by its
+   output, by `list_runs`, or by delegating the log to a subagent. An enabled routine whose last scheduled fire left no run, or whose last run failed, is drift to report:
    a fire refused before a session exists leaves no run, so "enabled" alone does not prove a
    routine runs. Routines live on claude.ai and leave no
    file in the repo, so a file-only inventory reads their absence as fact: on 2026-11-06 three

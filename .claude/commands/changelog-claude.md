@@ -183,10 +183,12 @@ windows_claude_home: <path or empty>
   that repo). **Commit the hub** for the ledger and any artifact edit, without pushing; a changed
   shipped artifact gets its `CHANGELOG.md` entry in the same commit.
 - Report with exact counts: releases read, entries triaged, per-bucket totals, applied / declined
-  / later / pending-update / failed, watermark before and after, installed against newest. Then
-  the owner follow-ups, each in its own single-line code block: pull the config repo on the
-  other machine, recopy any changed command into `<windows_claude_home>/commands`, run
-  `claude update` if it was declined.
+  / later / pending-update / failed, watermark before and after, installed against newest.
+  Pull the config repo on the other machine yourself when this machine can reach it (from WSL,
+  `cd /mnt/c && git.exe -C '<windows clone>' pull --ff-only`, after a clean `git status --short`)
+  and report its new head. Then the owner follow-ups, each in its own single-line code block:
+  that pull if it could not run, recopy any changed command into `<windows_claude_home>/commands`,
+  run `claude update` if it was declined.
 
 ## Self-check
 
