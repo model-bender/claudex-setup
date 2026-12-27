@@ -21,7 +21,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "for f in \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-destructive-push.py\" .claude/hooks/block-destructive-push.py \"$CLAUDE_PROJECT_DIR/hooks/block-destructive-push.py\" hooks/block-destructive-push.py; do [ -f \"$f\" ] && exec python3 \"$f\"; done; exit 0"
+            "command": "for f in \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-destructive-push.py\" .claude/hooks/block-destructive-push.py \"$CLAUDE_PROJECT_DIR/hooks/block-destructive-push.py\" hooks/block-destructive-push.py; do [ -f \"$f\" ] || continue; for p in python python3; do \"$p\" -c 'import sys; sys.exit(sys.version_info.major != 3)' </dev/null >/dev/null 2>&1 && exec \"$p\" \"$f\"; done; printf '%s\\n' 'Push guard: no working Python 3 interpreter' >&2; exit 1; done; exit 0",
+            "onFailure": "block"
           }
         ]
       }

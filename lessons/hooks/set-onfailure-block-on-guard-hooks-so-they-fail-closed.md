@@ -8,24 +8,29 @@ tool: claude-code
 source_type: canonical
 sources:
   - https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md
+  - https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21354
 ---
 
 # Set onFailure: "block" on Guard Hooks So a Hook That Cannot Run Stops the Action
 
 ## TL;DR
 
-By default a command or HTTP hook that cannot start, times out, or exits with an unexpected code lets the action through; since 2.1.295 `onFailure: "block"` makes it fail closed.
+Set `onFailure` to `block` on mandatory command, HTTP and `mcp_tool` guards so a missing verdict does not let the protected action through.
 
 ## Why it matters
 
-A guard hook whose only job is to deny (a force-push blocker, a secret-path blocker) is worthless if it fails open, and a crashed hook looks the same as a hook with nothing to object to.
+A guard meant to prevent a destructive push or a secret read must distinguish a successful check from a handler that never answered. An MCP server may reconnect and retry without ever delivering a verdict.
 
 ## How to apply
 
-Add `onFailure: "block"` to each command or HTTP hook that exists to deny, and leave advisory hooks on the default. Confirm it once with a copy of the hook that exits 1 and check the call is blocked. Checked against the changelog only: the bare `onFailure` token in the 2.1.296 binary is dominated by unrelated engine strings, so the exact placement in the hook definition was not confirmed from the binary.
+Set `"onFailure": "block"` on each required handler for a blocking event. Leave advisory hooks on their default policy. In a disposable setup, make the handler fail and confirm the protected action is blocked. For MCP, check what happens when neither attempt returns a verdict.
+
+Checked against the 2.1.295 and 2.1.354 changelogs and the live hooks reference with Claude Code 2.1.358 installed. No live outage was simulated.
 
 > "Added `onFailure: "block"` for command and HTTP hooks: a hook that can't start, times out, or exits with an unexpected code blocks the action instead of letting it through", Claude Code CHANGELOG 2.1.295
 
+> "set `"onFailure": "block"` to block if the retry fails", Claude Code CHANGELOG 2.1.354
+
 ## Related
 
-[[a-guard-hook-that-cannot-match-or-serialize-now-blocks-the-call]]
+[[a-guard-hook-that-cannot-match-or-serialize-now-blocks-the-call]], [[make-mcp-hook-side-effects-safe-to-repeat]]

@@ -1,12 +1,12 @@
 # Lessons
 
-Distilled, actionable improvements to Claude Code usage, extracted from transcripts in `transcripts/` by `/extract-lessons`.
+Actionable lessons for Claude Code, Claude Design and Codex. `/extract-lessons` mines transcripts and `/extract-social-lessons` mines public posts and documentation.
 
 ## File layout
 
 - `INDEX.md`, auto-maintained list of active lessons. Read this first.
-- `<topic-slug>.md`, one file per discrete lesson topic.
-- `.processed.json`, internal: tracks which transcripts have been processed so reruns skip them.
+- `<category>/<slug>.md`, one file per actionable claim. The folder names the topic; `tool` names the product or products the reader uses.
+- `.processed.json` tracks processed transcripts. `.processed-social.json` tracks processed posts.
 
 ## Lesson file format
 
@@ -16,13 +16,17 @@ id: parallel-tool-calls
 created: 2026-04-25
 status: active            # active | superseded
 supersedes: null          # id of file this replaces, or null
+category: workflows
+tool: claude-code         # or a list, e.g. [claude-code, codex]
 sources:
   - transcripts/path/to/transcript.txt
 ---
 
 # Lesson title
 
-**TL;DR:** one-sentence takeaway.
+## TL;DR
+
+One-sentence takeaway.
 
 ## Why it matters
 ...
@@ -39,6 +43,6 @@ Newer lessons win. If `/extract-lessons` finds a lesson that contradicts an exis
 
 `/extract-lessons` only ever adds. Run `/consolidate-lessons` periodically to merge near-duplicate active lessons into one canonical file and prune dead `superseded` files, so the archive and `INDEX.md` stay signal-dense rather than growing unbounded. Use `/consolidate-lessons dry-run` to preview the plan first.
 
-## Promoting lessons to CLAUDE.md
+## Promoting proven lessons
 
-Lessons live here as a learning archive. When a lesson proves itself, manually copy the actionable rule into the relevant `CLAUDE.md` section so it loads into every session. Don't auto-promote, CLAUDE.md is curated.
+Promotion is manual. Put a proven rule that both tools should follow in `AGENTS.md`. Put Claude Code-only guidance in `CLAUDE.md`, which imports `AGENTS.md`. Do not duplicate a rule in both files.

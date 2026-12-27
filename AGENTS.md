@@ -69,9 +69,9 @@ Default team structure for multi-ticket work. The **team-lead is the role your m
 
 | Agent | Role | Responsibilities |
 |-------|------|------------------|
-| **team-lead** *(main session)* | Coordinator | Creates Jira tickets, creates branches, reviews diffs, creates/merges PRs, transitions Jira statuses, resolves merge conflicts |
-| **backend-dev** | Backend engineer | Code changes, backend tests, commits and pushes branches |
-| **frontend-dev** | Frontend engineer | UI code changes, lint/build verification, commits and pushes branches |
+| **team-lead** *(main session)* | Coordinator | Creates Jira tickets and branches, reviews diffs, handles authorised commits, pushes and PRs, transitions Jira statuses, resolves merge conflicts |
+| **backend-dev** | Backend engineer | Changes code, runs backend tests and hands uncommitted work to the lead |
+| **frontend-dev** | Frontend engineer | Changes UI code, runs lint and build checks and hands uncommitted work to the lead |
 | **qa** | QA engineer | Runs tests, lint, and build checks. Validates PRs before merge. Reports failures to team lead. |
 
 - Spawn **backend-dev only** for backend-only work (no frontend changes).

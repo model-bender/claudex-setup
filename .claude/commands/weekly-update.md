@@ -288,6 +288,10 @@ An area is each `projects/<slug>/` folder, and inside a multi-tool one each tool
 `.claude/commands/optimise.md`: §0 to §4 here, its §6 walk on the sheet, and §6c and §7 in §3
 below. The changes:
 
+- When a global or hub instruction changes, compare its affected rules with the hub's project
+  instructions and active agent briefs. For each real contradiction, give both file:line references
+  and propose the smallest removal or correction. Put behavior changes on the sheet and leave the
+  files alone until approved.
 - §3a inventories run as read-only `general-purpose` subagents, in waves of up to 3 areas.
 - §3b and the non-codebase case in §3a: do not ask. Carry the snapshot forward and say so in the
   audit-log note. For a design area whose window holds `claude-design` lessons, also put a
@@ -436,6 +440,12 @@ Then one trend line from the verdict counts at the top of the last four
 and items applied, per run. A pipeline that has stopped producing changes should show in the
 report, not surprise the owner. Name every skipped
 stage and what it leaves stale. Pull the other machine's clone of a changed config repo yourself when this machine can reach it (from WSL, Windows' own `git.exe` with `pull --ff-only`, after a clean `git status --short`), and report its new head. The follow-ups left for the owner (a pull that could not run, a sync step an area's notes name) go after the counts, one command per single-line code block.
+
+Before an intentional efficiency change to a recurring stage, keep one representative result
+from a normal run. Record elapsed time, tool actions and model usage where visible. Name the
+repeated or unnecessary action the change targets. Compare the next comparable normal run
+with that baseline, checking that evidence and output quality held. Mark unavailable measures
+as such. Do not run extra trials or scan private session history for this comparison.
 
 ## Abort conditions
 

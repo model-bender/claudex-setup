@@ -406,7 +406,9 @@ applied.
 3. Classify every candidate lesson into exactly one bucket:
    - **Keeper**: genuinely fits this project and is not already in place or applied. These
      become proposed improvements (or habits, see §5). Cite the lesson path and say *why it
-     fits this project*.
+     fits this project*. Before recommending a new connector, cite a decision that went wrong
+     or could not be made, the missing evidence and why existing access cannot provide it.
+     Propose only the access needed for that read.
    - **Already covered**: the setup already does this (per `current.md`) or it is already in
      `applied-improvements.md`. Skip.
    - **Out of scope / owner-decision**: does not apply, or the owner has already decided

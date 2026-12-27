@@ -134,7 +134,7 @@ fetcher knows it's already done. Then run `/extract-lessons`.
 
 <a id="pr-ticket-note"></a>† `/pr` needs the `gh` CLI, and `/ticket` needs the Jira MCP server (see [`.mcp.json.example`](.mcp.json.example)). Neither is **bundled in the plugin**, but both are available when you run the repo as a hub with those tools set up.
 
-<a id="ralph-note"></a>‡ The three Ralph commands need the Stop hook in the full repo's `settings.json`, so they are **not bundled in the plugin**; they work when you run the repo as a hub.
+<a id="ralph-note"></a>‡ The three Ralph commands are **not bundled in the plugin**. To repeat the loop in Claude Code, enable the Ralph Stop hook from the root `settings.json` template in the settings Claude Code loads. Opening the hub alone does not enable it.
 
 Plus subagents (`code-reviewer`, `qa`, `backend-dev`, `frontend-dev`, `code-simplifier`,
 `pr-test-analyzer`, read-only roles tool-restricted), lifecycle hooks (an advisory security
